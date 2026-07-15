@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>anychart 8.14.1</title>
+
+<script src="https://cdn.anychart.com/releases/8.14.1/js/anychart-core.min.js"></script>
+<script src="https://cdn.anychart.com/releases/8.14.1/js/anychart-radar.min.js"></script>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: sans-serif;
+      background-color: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #container {
+      min-width: 300px;
+      min-height: 300px;
+      background-color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="container"></div>
+
+  <script>
+    let chart = null;
+
+    function getContainerSize() {
+      const vw = Math.max(
+        document.documentElement.clientWidth || 0,
+        window.innerWidth || 0
+      );
+
+      if (vw < 700) {
+        return { width: vw, height: vw };
+      } else {
+        const size = Math.min(600, vw);
+        return { width: size, height: size };
+      }
+    }
+
+    function drawRadar() {
+      if (chart) {
+        chart.dispose();
+        chart = null;
+      }
+
+      const { width, height } = getContainerSize();
+      const container = document.getElementById('container');
+      container.style.width = width + 'px';
+      container.style.height = height + 'px';
+
+      // ① Person1, Person2, Person3 ...
+      var data = [
+        ['Windowsに関する知識', 8, 1, 5],
+        ['Macに関する知識', 9, 1, 8],
+        ['Linuxに関する知識', 9, 0, 6],
+        ['Web開発', 8, 0.5, 7],
+        ['コミュ力', 8, 10, 9],
+        ['創作力', 7, 8, 10]
+      ];
+
+      var dataSet = anychart.data.set(data);
+
+      // ② value の列番号を対応させる
+      var mappingA = dataSet.mapAs({ x: 0, value: 1 });
+      var mappingB = dataSet.mapAs({ x: 0, value: 2 });
+      var mappingC = dataSet.mapAs({ x: 0, value: 3 });
+
+      chart = anychart.radar();
+      chart.yScale().minimum(0).maximum(10).ticks({ interval: 1 });
+
+      // ③ 系列名と色
+      chart.area(mappingA)
+        .name('Person1')
+        .fill('rgba(255,165,0,0.2)')
+        .stroke('rgb(255,165,0)');
+
+      chart.area(mappingB)
+        .name('Person2')
+        .fill('rgba(54,162,235,0.2)')
+        .stroke('rgb(54,162,235)');
+
+      chart.area(mappingC)
+        .name('Person3')
+        .fill('rgba(255,105,180,0.2)')
+        .stroke('rgb(255,105,180)');
+
+      chart.xAxis().labels().padding(5);
+      chart.legend().enabled(true);
+      chart.title('anychart 8.14.1');
+
+      chart.container('container');
+      chart.width(width);
+      chart.height(height);
+      chart.draw();
+    }
+
+    anychart.onDocumentReady(function () {
+      drawRadar();
+      window.addEventListener('resize', drawRadar);
+    });
+  </script>
+</body>
+</html>
